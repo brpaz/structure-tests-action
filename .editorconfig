@@ -1,21 +1,23 @@
+
 root = true
 
 [*]
 charset = utf-8
 end_of_line = lf
-trim_trailing_whitespace = true
 insert_final_newline = true
-max_line_length = 120
-
-[*.md]
-indent_style = space
-indent_size = 4
-trim_trailing_whitespace = false
-
-[Dockerfile]
-indent_style = space
-indent_size = 4
-
-[*.{yml,yaml}]
+trim_trailing_whitespace = true
 indent_style = space
 indent_size = 2
+
+[*.{json,yml,yaml}]
+indent_style = space
+indent_size = 2
+
+[{Makefile,*.mk}]
+indent_style = tab
+
+[*.sh]
+indent_style = tab
+
+[*.md]
+trim_trailing_whitespace = false

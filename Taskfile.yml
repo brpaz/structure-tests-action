@@ -1,29 +1,39 @@
 version: "3"
 
-env:
-  TEST_IMAGE_TAG: "action-structure-tests:local-dev"
-
 tasks:
   default:
+    desc: List tasks
     cmds:
-      - task -l
+      - task --list
 
   lint:
-    desc: "Runs hadolint against application dockerfile"
+    desc: Lint the shell scripts
     cmds:
-      - hadolint Dockerfile
+      - shellcheck ./*.sh
 
-  build:
-    desc: "Builds the docker image"
+  lint:actions:
+    desc: Lint the action and the GitHub Actions workflows
     cmds:
-      - docker build . -t {{ .TEST_IMAGE_TAG }}
+      - actionlint
+      - zizmor .
 
   test:
-    desc: "Runs a test in the image"
-    deps:
-      - build
+    desc: Run the action's script against an alpine image (needs Docker)
     cmds:
-      - |
-        container-structure-test test  \
-          --image {{ .TEST_IMAGE_TAG }} \
-          --config structure-tests.yaml
+      - docker pull -q alpine:3
+      - >-
+        RUNNER_ARCH={{if eq ARCH "arm64"}}ARM64{{else}}X64{{end}}
+        STRUCTURE_TEST_VERSION=$(sed -n 's/^ *STRUCTURE_TEST_VERSION: //p' action.yml)
+        IMAGE=alpine:3 CONFIG_FILE=structure-tests.yaml
+        bash structure-test.sh
+
+  secrets:
+    desc: Scan the working tree for secrets
+    cmds:
+      - gitleaks dir . --redact
+
+  ci:
+    desc: The checks of ci.yml
+    cmds:
+      - task: lint
+      - task: test

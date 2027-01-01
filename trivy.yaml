@@ -1,0 +1,15 @@
+severity:
+  - HIGH
+  - CRITICAL
+# findings are reported, and never fail the build
+exit-code: 0
+scan:
+  scanners:
+    - vuln
+    - misconfig
+  # toolchain caches of devenv, with third-party test fixtures
+  skip-dirs:
+    - .devenv
+    - .direnv
+vulnerability:
+  ignore-unfixed: true

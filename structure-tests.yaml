@@ -1,11 +1,13 @@
+# Tests for an alpine image, used to exercise the action.
 schemaVersion: 2.0.0
 
-metadataTest:
-  entrypoint: ["/entrypoint.sh"]
-
 commandTests:
-  - name: "Check Container structure test is installed"
-    command: container-structure-test
-    args: [version]
-    exitCode: 0
-    expectedOutput: ["1.19.3"]
+  - name: sh runs
+    command: sh
+    args: [-c, echo ok]
+    expectedOutput: [ok]
+
+fileExistenceTests:
+  - name: os-release exists
+    path: /etc/os-release
+    shouldExist: true

@@ -1,17 +1,23 @@
-{ pkgs, lib, config, inputs, ... }:
+{ pkgs, ... }:
 
 {
-  # https://devenv.sh/packages/
-  packages = [
-    pkgs.hadolint
-    pkgs.shellcheck
-    pkgs.container-structure-test
-    pkgs.lefthook
-    pkgs.docker
-    pkgs.commitlint-rs
+  dotenv.enable = true;
+
+  packages = with pkgs; [
+    actionlint
+    commitlint-rs
+    gitleaks
+    go-task
+    lefthook
+    shellcheck
+    zizmor
   ];
 
   enterShell = ''
     lefthook install
+  '';
+
+  enterTest = ''
+    task ci
   '';
 }

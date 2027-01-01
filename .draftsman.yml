@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://brpaz.github.io/draftsman/schema/config.schema.json
+
+# The template is draftsman's default without the version heading: the
+# changelog workflow adds its own heading above the release notes.
+template: |
+  {{range .Packages}}{{if .Name}}# {{.Name}}{{if .SuggestedVersion}} ({{.SuggestedVersion}}){{end}}
+  {{end}}{{range .Sections}}## {{.Name}}
+  {{range .Entries}}- {{if .Breaking}}**💥 BREAKING:** {{end}}{{.Description}}{{if .PR}} ({{if .PR.Link}}[#{{.PR.Number}}]({{.PR.Link}}){{else}}#{{.PR.Number}}{{end}}){{end}} by {{if .AuthorRef}}[@{{.AuthorRef.Login}}]({{.AuthorRef.ProfileURL}}){{else}}{{.Author}}{{end}} ({{if .CommitURL}}[{{.ShortSHA}}]({{.CommitURL}}){{else}}{{.ShortSHA}}{{end}})
+  {{end}}
+  {{end}}{{if .Name}}{{if .CompareURL}}
+  **Full Changelog**: {{.CompareURL}}
+  {{end}}{{else}}{{if $.CompareURL}}
+  **Full Changelog**: {{$.CompareURL}}
+  {{end}}{{end}}
+  {{end}}
+
+# First match wins, so scoped rules come before the broader rule for the same type.
+categories:
+  - type: fix
+    scope: security
+    section: 🔐 Security updates
+  - type: feat
+    section: 🚀 Features
+  - type: fix
+    section: 🐛 Bug Fixes
+  - type: perf
+    section: ⚡ Performance
+  - type: docs
+    section: 📄 Documentation
+  - type: refactor
+    section: ♻️ Refactors
+  - type: test
+    section: ✅ Tests
+  - type: ci
+    section: ⚙️ CI
+  - type: chore
+    scope: deps
+    section: 🧩 Dependency Updates
+  - type: chore
+    scope: deps-dev
+    section: 🧩 Dependency Updates
+  - type: build
+    scope: deps
+    section: 🧩 Dependency Updates
+  - type: build
+    scope: deps-dev
+    section: 🧩 Dependency Updates
+  - type: chore
+    section: ⚠️ Maintenance
+  - type: style
+    section: ⚠️ Maintenance

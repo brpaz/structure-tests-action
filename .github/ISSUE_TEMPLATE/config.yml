@@ -1,0 +1,6 @@
+blank_issues_enabled: false
+
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/brpaz/structure-tests-action/security/advisories/new
+    about: Report it privately, never in a public issue.

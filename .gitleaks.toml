@@ -1,0 +1,10 @@
+[extend]
+useDefault = true
+
+[allowlist]
+paths = [
+  '''(^|/)\.devenv''',
+  '''(^|/)\.direnv/''',
+  '''(^|/)dist/''',
+  '''(^|/)\.env$''',
+]

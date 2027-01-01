@@ -1,0 +1,40 @@
+name: Actions
+
+on:
+  pull_request:
+    branches: [master]
+    paths: [".github/**", "action.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # renovate: datasource=pypi depName=zizmor
+  ZIZMOR_VERSION: 1.34.0
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: reviewdog/action-actionlint@d45c560fb3782db3d1dfa463ee1922f9ece3efa5 # v1.85.3
+        with:
+          reporter: ${{ github.event_name == 'pull_request' && 'github-pr-review' || 'github-check' }}
+          filter_mode: nofilter
+          # the action succeeds on findings by default
+          fail_level: error
+      - uses: zizmorcore/zizmor-action@1e39f8d373aa54ec2f761ee0c382a90848d21b38 # v0.10.0
+        if: ${{ !cancelled() }}
+        with:
+          # the Security tab needs GitHub Advanced Security on private repositories
+          advanced-security: false
+          annotations: true
+          version: ${{ env.ZIZMOR_VERSION }}
