@@ -1,16 +1,16 @@
-# EXAMPLE USAGE:
-#
-#   Refer for explanation to following link:
-#   https://github.com/evilmartians/lefthook/blob/master/docs/configuration.md
-#
+commit-msg:
+  commands:
+    commitlint:
+      run: commitlint --edit {1}
 
 pre-commit:
   parallel: true
   commands:
-    lint:
-      run: task lint
-
-commit-msg:
-  commands:
-    lint-commit-msg:
-      run: commitlint
+    secrets:
+      run: gitleaks git --pre-commit --staged --redact --no-banner
+    workflows:
+      glob: ".github/workflows/*.{yml,yaml}"
+      run: actionlint {staged_files} && zizmor {staged_files}
+    scripts:
+      glob: "*.sh"
+      run: shellcheck {staged_files}

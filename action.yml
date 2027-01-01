@@ -1,21 +1,25 @@
 name: "Container Structure Tests"
-description: |
-  Action that leverages Google´s Container Structure test
-  to run unit tests on your container images'
+description: "Run Container Structure Tests against Docker images"
 author: "Bruno Paz"
+branding:
+  icon: "package"
+  color: "blue"
 inputs:
   image:
     description: "The Docker image to test"
     required: true
   configFile:
     description: "Path to the config file"
+    required: false
     default: "structure-tests.yaml"
 runs:
-  using: "docker"
-  image: "Dockerfile"
-  args:
-    - ${{ inputs.image }}
-    - ${{ inputs.configFile }}
-branding:
-  icon: "package"
-  color: "blue"
+  using: composite
+  steps:
+    - shell: bash
+      # Inputs reach the script as variables: an expression inside run would be executed as code.
+      env:
+        # renovate: datasource=github-releases depName=GoogleContainerTools/container-structure-test
+        STRUCTURE_TEST_VERSION: v1.22.1
+        IMAGE: ${{ inputs.image }}
+        CONFIG_FILE: ${{ inputs.configFile }}
+      run: bash "$GITHUB_ACTION_PATH/structure-test.sh"

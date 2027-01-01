@@ -1,49 +1,67 @@
-name: "CI"
+name: CI
+
 on:
-  push:
-    branches:
-      - master
   pull_request:
+    branches: [master]
+  push:
+    branches: [master]
   release:
     types: [published]
+  workflow_dispatch:
 
-env:
-  TEST_IMAGE_TAG: structure-tests-action:${{ github.sha }}
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-
-      - name: Lint Dockerfile
-        uses: hadolint/hadolint-action@54c9adbab1582c2ef04b2016b760714a4bfde3cf # v3.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          dockerfile: Dockerfile
+          persist-credentials: false
+      - run: shellcheck ./*.sh
 
   test:
-    name: Test
-    runs-on: ubuntu-latest
-    needs: [lint]
+    strategy:
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 5
     steps:
-      - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
-
-      - name: Build test image
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          context: .
-          load: true
-          tags: ${{ env.TEST_IMAGE_TAG }}
-
-      - name: Test
-        uses: ./
+          persist-credentials: false
+      - run: docker pull alpine:3
+      - uses: ./
         with:
-          image: ${{ env.TEST_IMAGE_TAG }}
-          configFile: structure-tests.yaml
+          image: alpine:3
+
+  # Workflows that use the action as @v1 follow this tag.
+  major-tag:
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Move the major version tag to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [[ ! $TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::The release tag must look like v1.2.3"
+            exit 1
+          fi
+          major=${TAG%%.*}
+          if gh api --silent "repos/$GITHUB_REPOSITORY/git/ref/tags/$major"; then
+            gh api --silent --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$major" -f sha="$GITHUB_SHA" -F force=true
+          else
+            gh api --silent "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$major" -f sha="$GITHUB_SHA"
+          fi

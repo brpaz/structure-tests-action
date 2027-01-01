@@ -1,91 +1,74 @@
-# Container Structure Tests Action
+<div align="center">
 
-> GitHub Action that leverages Google´s [Container Structure Tests](https://github.com/GoogleContainerTools/container-structure-test) to run unit tests on your Docker images.
+<!-- Logo: add docs/images/logo.png and uncomment.
+<img src="docs/images/logo.png" alt="Logo" width="128">
+-->
 
-[![GitHub Action](https://img.shields.io/badge/GitHub-Action-blue?style=for-the-badge)](https://github.com/features/actions)
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
-[![Commitizen friendly](https://img.shields.io/badge/commitizen-friendly-brightgreen.svg?style=for-the-badge)](http://commitizen.github.io/cz-cli/)
-[![CI Status](https://github.com/brpaz/structure-tests-action/workflows/CI/badge.svg?style=for-the-badge)](https://github.com/brpaz/structure-tests-action/actions)
+# Structure Tests Action
 
+[![CI](https://img.shields.io/github/actions/workflow/status/brpaz/structure-tests-action/ci.yml?branch=master&label=CI&logo=github&style=for-the-badge)](https://github.com/brpaz/structure-tests-action/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/brpaz/structure-tests-action?style=for-the-badge)](./LICENSE)
+[![Release](https://img.shields.io/github/v/release/brpaz/structure-tests-action?style=for-the-badge)](https://github.com/brpaz/structure-tests-action/releases/latest)
+
+</div>
+
+> Run Container Structure Tests against Docker images
+
+## 🚀 Getting started
+
+Build the image, load it into the local Docker daemon and test it:
+
+```yaml
+steps:
+  - uses: actions/checkout@v7
+  - uses: docker/setup-buildx-action@v4
+  - uses: docker/build-push-action@v7
+    with:
+      context: .
+      load: true
+      tags: myimage:test
+  - uses: brpaz/structure-tests-action@v2
+    with:
+      image: myimage:test
+```
+
+Linux runners only, amd64 and arm64. The test file format is described in [Container Structure Tests](https://github.com/GoogleContainerTools/container-structure-test#command-tests).
 
 ## Usage
 
-### Basic usage
+### Inputs
 
-```yml
-steps:
-    uses: brpaz/structure-tests-action@1.3.0
-    with:
-        image: myimage:latest
-        configFile: structure-tests.yaml
-```
-
-### With Docker Actions
-
-```yaml
-env:
-  TEST_IMAGE_TAG: image:${{ github.sha }}
-jobs:
-    test:
-        name: Test
-        runs-on: ubuntu-latest
-        needs: [lint]
-        steps:
-        - name: Checkout
-            uses: actions/checkout@v4
-
-        - name: Set up QEMU
-            uses: docker/setup-qemu-action@v3
-
-        - name: Set up Docker Buildx
-            uses: docker/setup-buildx-action@v3
-
-        - name: Build test image
-            uses: docker/build-push-action@v5
-            with:
-            context: .
-            load: true
-            tags: ${{ env.TEST_IMAGE_TAG }}
-
-        - name: Test
-            uses: brpaz/structure-tests-action@1.3.0
-            with:
-            image: ${{ env.TEST_IMAGE_TAG }}
-            configFile: structure-tests.yaml
-```
-
-## Inputs
-
-**`image`**
-
-**Required** The image name to test
-
-**`configFile`**
-
-**Required** The path to the structure tests configuration file. Defaults to `structure-tests.yaml`
-
+| Name         | Description                | Required | Default                |
+| ------------ | -------------------------- | -------- | ---------------------- |
+| `image`      | The Docker image to test   | Yes      |                        |
+| `configFile` | Path to the config file    | No       | `structure-tests.yaml` |
 
 ## 🤝 Contributing
 
-Check [CONTRIBUTING.md](CONTRIBUTING.md) for details.
+All contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
 ## 🫶 Support
 
-If you find this project helpful and would like to support its development, there are a few ways you can contribute:
+If this project is useful to you, you can help by:
 
-[![Sponsor me on GitHub](https://img.shields.io/badge/Sponsor-%E2%9D%A4-%23db61a2.svg?&logo=github&logoColor=red&&style=for-the-badge&labelColor=white)](https://github.com/sponsors/brpaz)
+- Giving it a ⭐ on GitHub
+- [Reporting bugs and suggesting features](https://github.com/brpaz/structure-tests-action/issues)
+- [Contributing a pull request](CONTRIBUTING.md)
+- Sponsoring its development
 
-<a href="https://www.buymeacoffee.com/Z1Bu6asGV" target="_blank"><img src="https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png" alt="Buy Me A Coffee" style="height: auto !important;width: auto !important;" ></a>
+<div align="center">
 
-## Author
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-db61a2?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/brpaz)
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy_Me_A_Coffee-ffdd00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://www.buymeacoffee.com/Z1Bu6asGV)
 
-👤 **Bruno Paz**
+</div>
 
-* Website: [https://github.com/brpaz](https://github.com/brpaz)
-* Github: [@brpaz](https://github.com/brpaz)
+## 📃 License
 
-## 📝 License
+This project is licensed under the MIT license - see the [LICENSE](LICENSE) file for details.
 
-Copyright © 2019 [Bruno Paz](https://github.com/brpaz).
+## 📩 Contact
 
-This project is [MIT](LICENSE) licensed.
+- **Email:** [oss@brunopaz.dev](mailto:oss@brunopaz.dev)
+- **Issues:** [GitHub Issues](https://github.com/brpaz/structure-tests-action/issues)
+- **Source:** [https://github.com/brpaz/structure-tests-action](https://github.com/brpaz/structure-tests-action)

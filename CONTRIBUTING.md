@@ -1,108 +1,92 @@
-# Contributing guidelines
+# Contributing to Structure Tests Action
 
-Welcome to our project's contribution guidelines! We're thrilled that you're interested in contributing to our repository.
+Thank you for taking the time to contribute to Structure Tests Action.
 
-This document outlines the process for making contributions to our project, whether you're fixing a bug, implementing a new feature, or suggesting improvements. Please take a moment to review these guidelines before diving into your contributions. Your participation is invaluable, and we appreciate your efforts to make our project better for everyone.
+## Ways to contribute
 
-Let's build something great together!
+- Report a bug or suggest a feature in the [issues](https://github.com/brpaz/structure-tests-action/issues). Search the existing ones first.
+- Improve the documentation.
+- Send a pull request. Open an issue before starting a large change.
 
-- [Contributing guidelines](#contributing-guidelines)
-  - [Reporting issues](#reporting-issues)
-  - [Contribute with code](#contribute-with-code)
-    - [Setup development envrionment](#setup-development-envrionment)
-      - [Using Devbox](#using-devbox)
-      - [Using dev containers](#using-dev-containers)
-    - [Tools we use](#tools-we-use)
-    - [Development lifecycle](#development-lifecycle)
-      - [Submitting your changes for review](#submitting-your-changes-for-review)
-      - [Commit guidelines](#commit-guidelines)
-  - [Release process](#release-process)
+Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
+## Getting started
 
-## Reporting issues
+This project uses [devenv](https://devenv.sh/), which defines the tools, runtimes and Git hooks in `devenv.nix` using [Nix](https://nixos.org/). Everyone gets the same versions, pinned in `devenv.lock`, without installing them one by one or changing what is already on the system. It is the recommended way to work on the project.
 
-If you found any issue, feel free to submit a [GitHub issue](https://github.com/brpaz/structure-tests-action)
+### Prerequisites
 
-Before submitting a new issue, we encourage you to utilize the search functionality to check if a similar issue has already been reported. This ensures that we avoid duplication and allows us to focus on addressing unique problems effectively.
+- [devenv](https://devenv.sh/getting-started/)
+- [direnv](https://direnv.net/docs/installation.html), optional: loads the environment when you enter the folder
 
-When creating a new issue, please provide the most information you can like application version, operating system, logs and stack traces and anything else that you think is relevant and can help the investigation process.
+### Setup
 
-## Contribute with code
-
-If you are a developer, and want to contribute with the code, please follow the next steps, to understand how to setup the development envrionment and our release process.
-
-### Setup development envrionment
-
-#### Using Devbox
-
-The easiest way to setup this project on your local machine is to use [devbox](https://github.com/jetify-com/devbox).
-
-Devbox is a command-line tool that lets you easily create isolated shells for development. You start by defining the list of packages required for your project, and Devbox creates an isolated, reproducible environment with those packages installed, using the powerfull [Nix](https://nixos.org/) under the hood.
-
-You can install it using the following command:
-```sh
-curl -fsSL https://get.jetpack.io/devbox | bash
+```bash
+git clone https://github.com/brpaz/structure-tests-action.git
+cd structure-tests-action
+direnv allow
 ```
 
-Then run `devbox shell` to start a shell, with all the tools installed by devbox.
+The shell provides the tools and installs the Git hooks. Without direnv, open it with `devenv shell`.
 
-> [!TIP]
-> To learn more about Devbox, check the [Introduction guide](https://www.jetify.com/devbox/docs/) on Devbox website.
+### Alternatives
 
+If you cannot install devenv, use the dev container, which runs the same environment:
 
-#### Using dev containers
+- [GitHub Codespaces](https://codespaces.new/brpaz/structure-tests-action)
+- [DevPod](https://github.com/skevetter/devpod): `devpod up https://github.com/brpaz/structure-tests-action`
 
-If you use VSCode or GitHub Codespaces, we also provide a [Devcontainer](https://containers.dev/) definition that you can use. It´s simply a wrapper for Devbox, but allows to start coding right way, without even installing Devbox on your machine.
+## Commands
 
-### Tools we use
+| Command | Does |
+| --- | --- |
+| `task lint` | Lints the shell scripts |
+| `task lint:actions` | Lints the action and the workflows |
+| `task test` | Runs the script of the action against an alpine image (needs Docker) |
+| `task ci` | Runs the checks of the CI workflow, except the run of the action itself |
 
-- [Task](https://taskfile.dev/) a task runner / build tool, modern alternative to Make. Useful to define common tasks like build the application or run the tests. Run `task -l` or check [Taskfile.yml](Taskfile.yml) to see the available tasks.
-- [lefthook](https://github.com/evilmartians/lefthook) -  Fast and powerful Git hooks manager for any type of projects. Useful to run tasks like linting and formatting, before commiting changes GitHub.
-- [commitlint](https://commitlint.js.org/) - Lint commit messages ensuring a standard structure acorss all commits.
+`task --list` shows the tasks.
 
-### Development lifecycle
+## Commit guidelines
 
-This project follows [GitHub flow](https://docs.github.com/en/get-started/using-github/github-flow) for managing changes.
+This project uses the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification for commit messages. It keeps the history consistent and readable. A Git hook checks that each message follows this format:
 
-When implmenting a new feature, start by creating a new branch from `main`, with a descriptive name (Ex: `feat/my-awesome-feature` or `fix/some-bug`).
+```text
+<type>(<optional scope>): <description>
+```
 
-Having a descriptive name helps to reason about the branches, when you have many.
+| Type          | Use for                                                   |
+| ------------- | --------------------------------------------------------- |
+| `feat`        | A new feature                                             |
+| `fix`         | A bug fix                                                 |
+| `perf`        | A performance improvement                                 |
+| `refactor`    | A code change that neither fixes a bug nor adds a feature |
+| `docs`        | Documentation only                                        |
+| `test`        | Tests only                                                |
+| `build`, `ci` | The build or the CI workflows                             |
+| `chore`       | Other maintenance                                         |
 
-Checkout to that branch and do your changes.
+A breaking change is marked with `!`, as in `feat!: drop the old API`, or with a `BREAKING CHANGE:` footer. Each commit should contain a single change.
 
-Some useful guidelines when working on feature branches:
+The release notes are generated from these messages. A commit with `[skip changelog]` in its message is left out of them.
 
-- **keep it short lived** - Long running feature branches can lead to problems, like merge conflicts. You should aim to create a feature branch, for a feature than is small enough to be done in a few days.
-- **rebase with main at least once a day** - this ensure you are always working with the most recent code and allows to fix any conflicts that might occurr, early in the process.
+## Pull requests
 
-#### Submitting your changes for review
+External contributors fork the repository and open the pull request from a branch based on `master`. Pull requests are squash merged, so the title becomes the commit message.
 
-When you are ready create a Pull request to the main branch.
+Pull request titles follow the same Conventional Commits format, and the description explains what changes and why. Before asking for a review, please go through the checklist of the [pull request template](.github/PULL_REQUEST_TEMPLATE.md).
 
-When creating a pull request, you should:
+A reminder on the pull request after a week without a review is welcome.
 
-- Provide a descriptive PR title, following [Conventional Commits](https://www.conventionalcommits.org/en/) specification.
-- Provide a short description of what changes you did, core architecture decisions you took, and link to any issue the PR might relate to.
-- Ensure that any automated checks like Linting and Tests pass.
+## Releases
 
-The PR will then be reviewed and changes may by requested. Keep commiting those changes, until the PR is approved.
+A push to `master` updates the draft release from the commits since the last one. Publishing the draft releases the version and updates the changelog.
+Publishing also moves the major version tag, such as `v1`, to the release.
 
-After being approved, the maintainers will merge the PR to main branch and start the release process.
+## Further reading
 
-#### Commit guidelines
+- [Architecture decisions](docs/adr/README.md)
 
-The project folows [Conventional Commits](https://www.conventionalcommits.org/en/) specification.
+## License
 
-Each commit message should begin with a type, indicating the nature of the change (e.g., feat for a new feature, fix for a bug fix, docs for documentation changes), followed by a concise and descriptive message.
-
-Additionally, providing an optional scope and further details in the commit message body is encouraged when necessary. This approach streamlines the review process, facilitates automated release notes generation, and enhances overall project maintainability.
-
-We also recommend squashing your commits when appropriate.
-
-## Release process
-
-We use [Release Drafter](https://github.com/marketplace/actions/release-drafter) to automatically create draft releases with appropriate release notes, anytime a PR is merged.
-
-When we are ready to create a new release, we simply publish the release, which will trigger GitHub actions, that will publish any related artifacts and commit a Changelog to the project repository.
-
-
+Contributions are licensed under the project's [MIT license](LICENSE).

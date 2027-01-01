@@ -1,0 +1,19 @@
+name: PR labeler
+
+on:
+  # A write token is needed on pull requests from forks. Never check out or run
+  # the code of the pull request in this workflow.
+  pull_request_target: # zizmor: ignore[dangerous-triggers]
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
