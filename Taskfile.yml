@@ -23,7 +23,7 @@ tasks:
       - docker pull -q alpine:3
       - >-
         RUNNER_ARCH={{if eq ARCH "arm64"}}ARM64{{else}}X64{{end}}
-        STRUCTURE_TEST_VERSION=$(sed -n 's/^ *STRUCTURE_TEST_VERSION: //p' action.yml)
+        env $(sed -nE 's/^ +((AMD|ARM)64_(VERSION|SHA256)): (.*)/\1=\4/p' action.yml)
         IMAGE=alpine:3 CONFIG_FILE=structure-tests.yaml
         bash structure-test.sh
 

@@ -18,8 +18,12 @@ runs:
     - shell: bash
       # Inputs reach the script as variables: an expression inside run would be executed as code.
       env:
-        # renovate: datasource=github-releases depName=GoogleContainerTools/container-structure-test
-        STRUCTURE_TEST_VERSION: v1.22.1
+        # renovate-asset: depName=GoogleContainerTools/container-structure-test
+        AMD64_VERSION: v1.22.1
+        AMD64_SHA256: fa35e89512a8978585f76cf41397956d2e3a30c62c2ad3fb857b1597074d14ca
+        # renovate-asset: depName=GoogleContainerTools/container-structure-test
+        ARM64_VERSION: v1.22.1
+        ARM64_SHA256: 801826ed107222120eb6df8c143b7de752cfebbe3aebfeea576e7098486917c2
         IMAGE: ${{ inputs.image }}
         CONFIG_FILE: ${{ inputs.configFile }}
       run: bash "$GITHUB_ACTION_PATH/structure-test.sh"
